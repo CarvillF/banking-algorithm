@@ -1,88 +1,95 @@
-# Algoritmo del Banquero - CMP-4003 Deber 4
+# Algoritmo del Banquero - Sistemas operativos Deber 4
 
 ## Miembros del Grupo
 
 | Nombre | Contribución |
 |--------|-------------|
-| Miembro 1 | Implementación del algoritmo principal |
-| Miembro 2 | Diseño de la interfaz y pruebas |
-| Miembro 3 | Configuración de Docker y documentación |
-
-> **Nota:** Reemplazar con los nombres reales de los miembros del grupo.
+| Carlos Flores | Implementación del algoritmo principal |
+| Alex Luna | Diseño de la interfaz CLI y pruebas, configuración de Docker y documentación|
 
 ## Descripción
 
 Implementación del **Algoritmo del Banquero** en Python. El programa determina si un sistema se encuentra en un **estado seguro** dada una asignación actual de recursos y los posibles pedidos máximos de cada proceso.
 
-## Parámetros de Entrada
+## Parámetros de Entrada (Línea de Comandos)
 
-1. **Número de procesos** que compiten por recursos.
-2. **Número de tipos de recursos** con que cuenta el sistema.
-3. **Total de instancias** de cada tipo de recurso en el sistema.
-4. **Matriz MAX**: máximo de instancias de cada tipo de recurso que cada proceso podría necesitar.
-5. **Matriz ALLOCATION**: instancias de cada tipo de recurso ya asignadas a cada proceso.
+El programa utiliza argumentos de línea de comandos para facilitar la automatización y pruebas:
+
+| Argumento | Descripción |
+|-----------|-------------|
+| `-p`, `--processes` | Número de procesos que compiten por recursos. |
+| `-r`, `--resources` | Número de tipos de recursos en el sistema. |
+| `--total` | Vector de recursos totales disponibles (ej: `"10 5 7"`). |
+| `--max` | **Requerido una vez por proceso.** Indica los recursos máximos de ese proceso (ej: `"7 5 3"`). |
+| `--allocation` | **Requerido una vez por proceso.** Indica los recursos asignados actualmente a ese proceso (ej: `"0 1 0"`). |
+
+**Formato de matrices:** Las matrices se ingresan separando cada fila (proceso) con un argumento distinto entre comillas.
+Ejemplo: `--max "7 5 3" "3 2 2"` significa que el Proceso 0 requiere `7, 5, 3` y el Proceso 1 requiere `3, 2, 2`.
 
 ## Parámetros de Salida
 
-- **Estado del sistema**: SEGURO o INSEGURO
-- **Secuencia segura**: orden de ejecución que garantiza que todos los procesos se completen (si el estado es seguro)
-- **Estado detallado**: matrices Max, Allocation, Need y vector Available
+- **Estado del sistema**: SEGURO o INSEGURO.
+- **Secuencia segura**: Orden de ejecución que garantiza finalización (si es seguro).
+- **Matrices detalladas**: Visualización del estado actual (Allocation, Max, Need).
 
 ## Cómo Usar el Programa
 
-### Modo 1: Archivo JSON (Recomendado)
+### 1. Ejecución Directa (Con Python instalado)
+
+Para el ejemplo clásico del enunciado (5 procesos, 3 recursos):
 
 ```bash
-python3 banker.py ejemplo.json
+py banker.py -p 5 -r 3 \
+  --total "10 5 7" \
+  --max "7 5 3" "3 2 2" "9 0 2" "2 2 2" "4 3 3" \
+  --allocation "0 1 0" "2 0 0" "3 0 2" "2 1 1" "0 0 2"
 ```
 
-El archivo JSON debe tener el siguiente formato:
-
-```json
-{
-    "num_processes": 5,
-    "num_resources": 3,
-    "total": [10, 5, 7],
-    "max": [
-        [7, 5, 3],
-        [3, 2, 2],
-        [9, 0, 2],
-        [2, 2, 2],
-        [4, 3, 3]
-    ],
-    "allocation": [
-        [0, 1, 0],
-        [2, 0, 0],
-        [3, 0, 2],
-        [2, 1, 1],
-        [0, 0, 2]
-    ]
-}
-```
-
-### Modo 2: Interactivo
+Para un ejemplo de estado inseguro:
 
 ```bash
-python3 banker.py
+py banker.py -p 3 -r 3 \
+  --total "10 5 7" \
+  --max "8 4 3" "6 2 2" "3 3 3" \
+  --allocation "4 2 2" "3 1 2" "2 2 2"
 ```
 
-El programa solicitará los datos por consola paso a paso.
-
-### Ver ayuda
+### 2. Ejecución mediante Docker
 
 ```bash
-python3 banker.py --help
+## Ejemplo seguro
+docker run cfloresvv/bankers-algorithm:latest python3 banker.py -p 5 -r 3 --total "10 5 7" \
+  --max "7 5 3" "3 2 2" "9 0 2" "2 2 2" "4 3 3" \
+  --allocation "0 1 0" "2 0 0" "3 0 2" "2 1 1" "0 0 2"
+
+## Ejemplo Inseguro
+docker run cfloresvv/bankers-algorithm:latest python3 banker.py -p 3 -r 3 --total "10 5 7" \
+  --max "8 4 3" "6 2 2" "3 3 3" \
+  --allocation "4 2 2" "3 1 2" "2 2 2"
+```
+
+Se incluyen también los comandos formateados listos para copiar y pegar:
+
+```bash
+## Ejemplo seguro
+docker run cfloresvv/bankers-algorithm:latest python3 banker.py -p 5 -r 3 --total "10 5 7" --max "7 5 3" "3 2 2" "9 0 2" "2 2 2" "4 3 3" --allocation "0 1 0" "2 0 0" "3 0 2" "2 1 1" "0 0 2"
+
+## Ejemplo inseguro
+docker run cfloresvv/bankers-algorithm:latest python3 banker.py -p 3 -r 3 --total "10 5 7" --max "8 4 3" "6 2 2" "3 3 3" --allocation "4 2 2" "3 1 2" "2 2 2"
+```
+
+### 3. Ver ayuda
+
+```bash
+py banker.py --help
 ```
 
 ## Ejemplos de Uso
 
 ### Ejemplo 1: Estado Seguro
 
-```bash
-python3 banker.py example.json
-```
+Al ejecutar el comando del ejemplo clásico, la salida será:
 
-**Salida esperada:**
 ```
 ============================================================
 ESTADO ACTUAL DEL SISTEMA
@@ -91,12 +98,12 @@ ESTADO ACTUAL DEL SISTEMA
 Total de recursos: [10, 5, 7]
 Available: [3, 3, 2]
 
-Proceso   Max   Max   Max   Alloc  Alloc  Alloc  Need  Need  Need
-P0        7     5     3     0      1      0      7     4     3
-P1        3     2     2     2      0      0      1     2     2
-P2        9     0     2     3      0      2      6     0     0
-P3        2     2     2     2      1      1      0     1     1
-P4        4     3     3     0      0      2      4     3     1
+Proceso   Max   Max   Max   Alloc  Alloc  Alloc  Need  Need  Need  
+P0        7     5     3     0      1      0      7     4     3     
+P1        3     2     2     2      0      0      1     2     2     
+P2        9     0     2     3      0      2      6     0     0     
+P3        2     2     2     2      1      1      0     1     1     
+P4        4     3     3     0      0      2      4     3     1     
 
 ============================================================
 RESULTADO: El sistema está en un ESTADO SEGURO
@@ -106,65 +113,31 @@ Secuencia segura: P1 -> P3 -> P4 -> P0 -> P2
 
 ### Ejemplo 2: Estado Inseguro
 
-Puedes crear un archivo que represente un estado inseguro modificando las asignaciones.
-
-## Cómo Correr el Contenedor Docker
-
-### 1. Construir la imagen
-
-```bash
-docker build -t bankers-algorithm .
-```
-
-### 2. Ejecutar con el ejemplo incluido
-
-```bash
-docker run bankers-algorithm
-```
-
-### 3. Ejecutar con tu propio archivo JSON
-
-Primero, crea tu archivo JSON (por ejemplo, `mi_ejemplo.json`) y ejecuta:
-
-```bash
-docker run -v $(pwd)/mi_ejemplo.json:/app/mi_ejemplo.json bankers-algorithm python3 banker.py mi_ejemplo.json
-```
-
-### 4. Modo interactivo en el contenedor
-
-```bash
-docker run -it bankers-algorithm python3 banker.py
-```
-
-### Subir la imagen a Docker Hub
-
-```bash
-# Etiquetar la imagen
-docker tag bankers-algorithm <tu-usuario>/bankers-algorithm:latest
-
-# Subir a Docker Hub
-docker push <tu-usuario>/bankers-algorithm:latest
-```
-
-## Estructura del Proyecto
+El resultado de ejecutar el ejemplo inseguro es el siguiente:
 
 ```
-bankers-algorithm/
-├── banker.py          # Implementación principal
-├── example.json       # Ejemplo de entrada
-├── Dockerfile         # Configuración de Docker
-├── .dockerignore      # Archivos a excluir de Docker
-└── README.md          # Este archivo
+============================================================
+ESTADO ACTUAL DEL SISTEMA
+============================================================
+
+Total de recursos: [10, 5, 7]
+Available: [1, 0, 1]
+
+Proceso   Max   Max   Max   Alloc  Alloc  Alloc  Need  Need  Need
+P0        8     4     3     4      2      2      4     2     1
+P1        6     2     2     3      1      2      3     1     0
+P2        3     3     3     2      2      2      1     1     1
+
+============================================================
+RESULTADO: El sistema está en un ESTADO INSEGURO
+No existe una secuencia segura de ejecución.
+============================================================
 ```
-
-## Requisitos
-
-- Python 3.12+
-- Docker (para ejecución en contenedor)
 
 ## Validaciones
 
 El programa valida:
-- Que el número de procesos y recursos sea mayor a 0
-- Que la matriz Need no tenga valores negativos
-- Que la suma de recursos asignados no exceda el total disponible
+- Consistencia dimensional (cantidad de filas vs número de procesos).
+- Consistencia de columnas (cantidad de recursos por fila vs número de recursos).
+- Que la asignación no exceda el máximo declarado.
+- Que la suma de asignaciones no exceda el total de recursos del sistema.
